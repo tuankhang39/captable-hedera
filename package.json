@@ -1,0 +1,33 @@
+{
+  "name": "captable-hedera",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "build": "hardhat build",
+    "compile": "hardhat build",
+    "deploy:vesting": "hardhat run scripts/deployVesting.ts --network hedera_testnet",
+    "create:schedule": "hardhat run scripts/createSchedule.ts --network hedera_testnet",
+    "claim": "hardhat run scripts/claim.ts --network hedera_testnet"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tuankhang39/captable-hedera.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/tuankhang39/captable-hedera/issues"
+  },
+  "homepage": "https://github.com/tuankhang39/captable-hedera#readme",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox-mocha-ethers": "^3.0.7",
+    "@types/node": "^26.0.0",
+    "hardhat": "^3.9.0"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2"
+  }
+}
