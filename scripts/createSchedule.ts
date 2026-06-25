@@ -10,13 +10,13 @@ const { ethers } = await network.create({
 const [admin] = await ethers.getSigners();
 const vault = await ethers.getContractAt("VestingVault", VAULT);
 
-// Investor EVM address — lấy từ HashScan account 0.0.9320181
-const INVESTOR = process.env.INVESTOR_EVM_ADDRESS!; // điền sau
+// Investor EVM address — from HashScan account 0.0.9320181
+const INVESTOR = process.env.INVESTOR_EVM_ADDRESS!;
 
 const total = 100_000n;
-const start = BigInt(Math.floor(Date.now() / 1000) - 7 * 30 * 24 * 3600); // 7 tháng trước (demo qua cliff)
-const cliff = 6n * 30n * 24n * 3600n;   // 6 tháng
-const duration = 18n * 30n * 24n * 3600n; // 18 tháng
+const start = BigInt(Math.floor(Date.now() / 1000) - 7 * 30 * 24 * 3600); // 7 months ago (past cliff demo)
+const cliff = 6n * 30n * 24n * 3600n;   // 6 months
+const duration = 18n * 30n * 24n * 3600n; // 18 months
 
 console.log("Admin:", admin.address);
 const tx = await vault.createSchedule(INVESTOR, total, start, cliff, duration, {

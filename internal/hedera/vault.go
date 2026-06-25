@@ -15,8 +15,18 @@ func VaultContractIDFromEnv() (hiero.AccountID, error) {
 	return hiero.AccountIDFromString(idStr)
 }
 
-// TransferToVault mint (nếu thiếu) rồi chuyển BPS từ treasury → vault contract.
+// TransferToVault mints if needed, then transfers BPS from treasury to the vault contract.
+// Idempotent: skips if the vault already holds >= amount (avoids duplicate funding on each go run).
 func TransferToVault(client *hiero.Client, treasuryKey hiero.PrivateKey, treasuryID, vaultID hiero.AccountID, tokenID hiero.TokenID, amount int64) error {
+	vaultBal, err := tokenBalance(client, vaultID, tokenID)
+	if err != nil {
+		return fmt.Errorf("vault balance: %w", err)
+	}
+	if vaultBal >= uint64(amount) {
+		fmt.Printf("✓ Vault %s already has %d BPS (>= %d), skipping transfer\n", vaultID, vaultBal, amount)
+		return nil
+	}
+
 	available, err := treasuryTokenBalance(client, treasuryID, tokenID)
 	if err != nil {
 		return fmt.Errorf("treasury balance: %w", err)
@@ -35,7 +45,7 @@ func TransferToVault(client *hiero.Client, treasuryKey hiero.PrivateKey, treasur
 		if err != nil {
 			return fmt.Errorf("mint receipt: %w", err)
 		}
-		fmt.Printf("✓ Mint %d token vào Treasury\n", need)
+		fmt.Printf("✓ Minted %d tokens to treasury\n", need)
 	}
 
 	if err := unfreezeAccount(client, treasuryID, tokenID); err != nil {
@@ -63,7 +73,7 @@ func TransferToVault(client *hiero.Client, treasuryKey hiero.PrivateKey, treasur
 		return fmt.Errorf("transfer receipt: %w", err)
 	}
 
-	// FreezeDefault=true → vault bị freeze sau khi nhận token, phải unfreeze để claim() chuyển được
+	// FreezeDefault=true → vault is frozen after receiving tokens; unfreeze so claim() can transfer
 	if err := unfreezeAccount(client, vaultID, tokenID); err != nil {
 		return fmt.Errorf("unfreeze vault: %w", err)
 	}
@@ -72,7 +82,7 @@ func TransferToVault(client *hiero.Client, treasuryKey hiero.PrivateKey, treasur
 	return nil
 }
 
-// ClaimFromVault gọi claim() trên VestingVault — investor ký transaction.
+// ClaimFromVault calls claim() on VestingVault — signed by the investor.
 func ClaimFromVault(client *hiero.Client, investorID hiero.AccountID, investorKey hiero.PrivateKey, contractID hiero.ContractID) error {
 	tx, err := hiero.NewContractExecuteTransaction().
 		SetContractID(contractID).
@@ -94,7 +104,7 @@ func ClaimFromVault(client *hiero.Client, investorID hiero.AccountID, investorKe
 		return fmt.Errorf("claim receipt: %w", err)
 	}
 
-	fmt.Printf("✓ Investor %s claim từ vault %s\n", investorID, contractID)
+	fmt.Printf("✓ Investor %s claimed from vault %s\n", investorID, contractID)
 	return nil
 }
 

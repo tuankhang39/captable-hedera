@@ -10,12 +10,12 @@ contract VestingVault is HederaTokenService {
     address public immutable token;
     
     struct Schedule {
-        uint64 total;    // tổng token investor được vest (vd: 100_000)
-        uint64 claimed;  // đã claim bao nhiêu
-        uint64 start;    // thời điểm bắt đầu (unix timestamp)
-        uint64 cliff;    // chờ bao lâu trước khi vest (giây)
-        uint64 duration; // vest linear bao lâu sau cliff (giây)
-        bool   exists;   // đã tạo schedule chưa
+        uint64 total;    // total vesting 
+        uint64 claimed;  // total claimed
+        uint64 start;    // time start
+        uint64 cliff;    // time waiting before vest (second)
+        uint64 duration; // linear vesting period after cliff (seconds)
+        bool   exists;   // created schedule?
     }
 
     mapping(address => Schedule) public schedules;

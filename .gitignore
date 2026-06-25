@@ -4,3 +4,5 @@ cache
 artifacts
 types
 package-lock.json
+*.exe
+cmd.exe

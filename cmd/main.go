@@ -8,10 +8,10 @@ import (
 	"github.com/tuankhang39/captable-hedera/internal/hedera"
 )
 
+const mintAmount = 100_000 // BPS allocation per investor into vault
+
 func main() {
-	if err := godotenv.Load(); err != nil {
-		log.Println("no .env file")
-	}
+	godotenv.Load()
 
 	client, err := hedera.NewTestnetClient()
 	if err != nil {
@@ -19,17 +19,31 @@ func main() {
 	}
 	defer client.Close()
 
-	tokenID, err := hedera.TokenIDFromEnv()
+	// --- Treasury ---
+	treasuryID, treasuryKey, err := hedera.OperatorFromEnv()
 	if err != nil {
 		log.Fatal(err)
 	}
-	log.Printf("Token: %s", tokenID)
 
+	tokenID, err := hedera.TokenIDFromEnv()
+	if err != nil {
+		log.Fatal("HEDERA_TOKEN_ID required") // do not auto-create on every run in production
+	}
+
+	vaultID, err := hedera.VaultContractIDFromEnv()
+	if err != nil {
+		log.Fatal(err)
+	}
+	if err := hedera.TransferToVault(client, treasuryKey, treasuryID, vaultID, tokenID, mintAmount); err != nil {
+		log.Fatal(err)
+	}
+	// createSchedule: npm run create:schedule (admin, once per investor — before first claim)
+
+	// --- Investor ---
 	investorID, investorKey, err := hedera.InvestorFromEnv()
 	if err != nil {
 		log.Fatal(err)
 	}
-
 	if err := hedera.AssociateToken(client, investorID, investorKey, tokenID); err != nil {
 		log.Fatal(err)
 	}
@@ -38,10 +52,9 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-
 	if err := hedera.ClaimFromVault(client, investorID, investorKey, contractID); err != nil {
 		if strings.Contains(err.Error(), "CONTRACT_REVERT_EXECUTED") {
-			log.Println("Không có token để claim (claimable = 0)")
+			log.Println("Nothing to claim (claimable = 0)")
 		} else {
 			log.Fatal(err)
 		}

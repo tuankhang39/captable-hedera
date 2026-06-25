@@ -19,4 +19,4 @@ console.log("Claimable:", amount.toString());
 
 const tx = await vault.claim({ gasLimit: 500_000 });
 await tx.wait();
-console.log("✓ claim OK — đã nhận", amount.toString(), "BPS");
+console.log("✓ claim OK — received", amount.toString(), "BPS");
